@@ -1,4 +1,4 @@
-/* Dino pizza: flour, water, knead, sauce, chop, top it, bake it... and the dino eats it, slice by slice. */
+/* Dino pizza: flour, water, stir, knead, sauce, chop, top it, bake it... and the dino eats it, slice by slice. */
 (function () {
   'use strict';
   const OL = '#2b2340';
@@ -52,6 +52,7 @@
   const JUG = `<svg viewBox="0 0 100 130"><path d="M80 36 Q100 40 98 64 Q96 86 82 88" fill="none" stroke="${OL}" stroke-width="8" stroke-linecap="round"/>
     <path d="M22 20 L80 20 L84 120 Q50 128 16 120 L20 34 L6 16Z" fill="#e8f7ff"/><path d="M19 56 L81 56 L84 120 Q50 128 16 120Z" fill="#7cc9f0"/>
     <path d="M22 20 L80 20 L84 120 Q50 128 16 120 L20 34 L6 16Z" fill="none" ${ST(5)}/><path d="M30 66 L28 108" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/></svg>`;
+  const SPOON = `<svg viewBox="0 0 40 160"><rect x="15.5" y="2" width="9" height="112" rx="4.5" fill="#c98d52" ${ST(4)}/><ellipse cx="20" cy="132" rx="16" ry="25" fill="#e0a86a" ${ST(4)}/><ellipse cx="15" cy="126" rx="4" ry="9" fill="#fff" opacity=".45"/></svg>`;
   const PIN = `<svg viewBox="0 0 200 44"><rect x="2" y="16" width="34" height="12" rx="6" fill="#c98d52" ${ST(4)}/><rect x="164" y="16" width="34" height="12" rx="6" fill="#c98d52" ${ST(4)}/>
     <rect x="30" y="4" width="140" height="36" rx="16" fill="#e8b878" ${ST(5)}/><path d="M46 14 H120" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/></svg>`;
   const BOARD = `<svg viewBox="0 0 300 200" preserveAspectRatio="none"><rect x="266" y="76" width="32" height="48" rx="14" fill="#c98d52" ${ST(5)}/><rect x="4" y="8" width="272" height="184" rx="26" fill="#e0a86a" ${ST(5)}/>
@@ -85,10 +86,11 @@
     <g transform="translate(20 -10) scale(1.4)">${INGS[3].piece}</g><g transform="translate(-44 -60) scale(1.4)">${INGS[3].piece}</g>
     <path d="M0 -100V100M-87 -50 87 50M-87 50 87 -50" stroke="#b06d2e" stroke-width="3" opacity=".6"/></svg>`;
   const mix = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - k) + parseInt(b.substr(i, 2), 16) * k).toString(16).padStart(2, '0')).join('');
-  let uid = 0;
+  let uid = 0, relayout = null;
 
   App.register({
-    id: 'pizza', name: 'Dino pizza', say: '¡Dino pizza!', color: '#ffc27a',
+    id: 'pizza', name: 'Dino pizza', say: '¡Dino pizza!', color: '#ffc27a', keepOnResize: true,
+    resize() { if (relayout) relayout(); },
     art: () => `<div class="ta" style="left:36%;top:6%;width:60%;height:88%">${ART}</div>
       <div class="ta" style="left:0;top:30%;width:52%;height:70%">${Dino.svg('triceratops')}</div>`,
     start(stage, sess) {
@@ -104,8 +106,24 @@
 
       // ---- layout: work object in the middle, chef dino at the side (or below in portrait), tray at the bottom
       const land = W > H;
+      const probe = U.el('div');
+      probe.style.cssText = 'position:absolute;padding-bottom:env(safe-area-inset-bottom)';
+      stage.appendChild(probe);
+      const lift = Math.max(26, (parseFloat(getComputedStyle(probe).paddingBottom) || 0) + 12);
+      probe.remove();
+      // everything lives in a "world" sized to the screen at the start; if the phone's bars appear or hide,
+      // the world is scaled to fit instead of restarting (only turning the phone restarts)
+      const world = U.el('div', 'pz-world');
+      world.style.width = W + 'px'; world.style.height = H + 'px';
+      stage.appendChild(world);
+      relayout = () => {
+        const w2 = stage.clientWidth, h2 = stage.clientHeight;
+        if ((w2 > h2) !== land) { App.restart(); return; }
+        const k = Math.min(w2 / W, h2 / H);
+        world.style.transform = `translate(${(w2 - W * k) / 2}px, ${(h2 - H * k) / 2}px) scale(${k})`;
+      };
       const T = Math.max(70, Math.min(110, Math.min(W, H) * 0.18));
-      const top = 70, bot = H - T - 14;
+      const top = 70, bot = H - T - 14 - lift;
       let S, D, cx, cy, dx, dy, bx, by;
       if (land) {
         S = Math.min((bot - top) * 0.92, W * 0.42);
@@ -121,23 +139,23 @@
         bx = W - 60; by = bot - 54;
       }
       const Dh = D * 196 / 260;
-      const trayY = H - (T + 14) / 2;
+      const trayY = H - lift - (T + 14) / 2;
       const slotX = (i, n) => W / 2 + (i - (n - 1) / 2) * Math.min(W * 0.94 / n, T * 1.4);
 
-      const steps = U.el('div', 'pz-steps', '<i></i>'.repeat(8));
-      stage.appendChild(steps);
+      const steps = U.el('div', 'pz-steps', '<i></i>'.repeat(9));
+      world.appendChild(steps);
       const setStep = k => steps.querySelectorAll('i').forEach((d, j) => { d.className = j < k ? 'done' : j === k ? 'on' : ''; });
       const tray = U.el('div', 'pz-tray');
-      tray.style.height = (T + 14) + 'px';
-      stage.appendChild(tray);
+      tray.style.height = (T + 14 + lift) + 'px';
+      world.appendChild(tray);
       const chefId = CHEFS[round % CHEFS.length], chefD = Dino.BY[chefId];
       const chef = U.el('div', 'pz-chef', Dino.svg(chefId));
       U.size(chef, D, Dh); U.place(chef, dx, dy);
-      stage.appendChild(chef);
+      world.appendChild(chef);
       const chefHop = () => U.restart(chef.firstChild, 'bounce');
 
       let ph = null, busy = false;
-      const pt = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      const pt = e => { const r = world.getBoundingClientRect(), k = r.width / W; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; };
       sess.on(stage, 'pointerdown', e => {
         if (e.target.closest('.pz-btn')) return;
         SFX.unlock();
@@ -157,7 +175,7 @@
         const b = U.el('button', 'pz-btn', CHECK);
         b.setAttribute('aria-label', label);
         U.size(b, 84, 84); U.place(b, bx, by);
-        stage.appendChild(b);
+        world.appendChild(b);
         sess.on(b, 'click', () => { SFX.unlock(); SFX.pop(); b.remove(); fn(); });
         return b;
       }
@@ -170,7 +188,7 @@
           p.style.setProperty('--dx', (x1 - x0 + U.rand(-S * 0.15, S * 0.15)) + 'px');
           p.style.setProperty('--dy', (y1 - y0 + U.rand(-10, 10)) + 'px');
           p.style.animationDelay = (i * 0.03) + 's';
-          stage.appendChild(p);
+          world.appendChild(p);
           setTimeout(() => p.remove(), 900);
         }
       }
@@ -193,7 +211,7 @@
         const ts = S * 0.34;
         const tool = U.el('div', 'pz-tool', BAG);
         U.size(tool, ts, ts * 1.3); U.place(tool, cx + bw * 0.4, cy - bh * 0.42);
-        stage.append(bowl, tool);
+        world.append(bowl, tool);
         const flour = bowl.querySelector('.flour'), water = bowl.querySelector('.water');
         let f = 0, w = 0;
         const into = () => [tool._x - tool._w * 0.45, tool._y - tool._h * 0.2, bowl._x, bowl._y - bh * 0.22];
@@ -225,11 +243,7 @@
               water.setAttribute('rx', 14 + 26 * k); water.setAttribute('ry', 5 + 7 * k);
               if (w === waterTaps) {
                 busy = true;
-                sess.wait(700, () => {
-                  SFX.squish(); U.restart(bowl, 'wiggle'); say('¡A mezclar!');
-                  sess.wait(350, () => { flour.style.display = 'none'; water.style.display = 'none'; bowl.querySelector('.mixed').style.display = ''; SFX.squish(); });
-                  sess.wait(1300, () => { fadeOut(bowl); fadeOut(tool); phaseKnead(); });
-                });
+                sess.wait(700, () => { fadeOut(tool); phaseStir(bowl, flour, water); });
               }
             }
           }
@@ -237,16 +251,59 @@
         say('¡Vamos a hacer una pizza! ¡Echa la harina!');
       }
 
-      // ---- 3: knead and roll the dough (rub back and forth) ----------------------
+      // ---- 3: stir flour and water into dough (move the spoon round and round) ------
+      function phaseStir(bowl, flour, water) {
+        setStep(2); SFX.good(); chefHop();
+        const mixed = bowl.querySelector('.mixed');
+        mixed.style.display = ''; mixed.style.opacity = 0;
+        const sw = S * 0.16, sh = sw * 4;
+        const spoon = U.el('div', 'pz-spoon', SPOON);
+        U.size(spoon, sw, sh);
+        const midY = bowl._y - bowl._h * 0.15, ex = bowl._w * 0.32, ey = bowl._h * 0.15;
+        const put = p => {
+          let ux = (p.x - bowl._x) / ex, uy = (p.y - midY) / ey;
+          const m = Math.hypot(ux, uy);
+          if (m > 1) { ux /= m; uy /= m; }
+          U.place(spoon, bowl._x + ux * ex, midY + uy * ey - sh * 0.32);
+          spoon.style.transform = `rotate(${(ux * 18).toFixed(1)}deg)`;
+        };
+        put({ x: bowl._x + ex * 0.5, y: midY });
+        world.appendChild(spoon);
+        const need = S * (round < 3 ? 4 : 6);
+        let acc = 0, lastSq = 0, last = null, pid = null;
+        busy = false;
+        const stir = amt => {
+          if (busy) return;
+          acc += amt;
+          const k = Math.min(1, acc / need);
+          flour.style.opacity = water.style.opacity = 1 - k;
+          mixed.style.opacity = k;
+          if (acc - lastSq > S * 0.4) { lastSq = acc; SFX.squish(); U.restart(bowl, 'wiggle'); }
+          if (k >= 1) {
+            busy = true; last = null;
+            SFX.good(); chefHop(); say('¡Masa!');
+            sess.wait(800, () => { fadeOut(bowl); fadeOut(spoon); phaseKnead(); });
+          }
+        };
+        ph = {
+          hint: () => U.restart(spoon, 'wiggle'),
+          down(e, p) { if (busy) return; pid = e.pointerId; last = p; put(p); stir(S * 0.2); },
+          move(e, p) { if (!last || busy || e.pointerId !== pid) return; stir(U.dist(p.x, p.y, last.x, last.y)); last = p; put(p); },
+          up(e) { if (e.pointerId === pid) last = null; }
+        };
+        say('¡A mezclar! ¡Da vueltas con la cuchara!');
+      }
+
+      // ---- 4: knead and roll the dough (rub back and forth) ----------------------
       function phaseKnead() {
-        setStep(2); chefHop();
+        setStep(3); chefHop();
         pz.style.transform = 'scale(.45)';
-        stage.appendChild(wrap);
+        world.appendChild(wrap);
         U.restart(wrap, 'bounce');
         const ball = q('.ball');
         const pin = U.el('div', 'pz-pin', PIN);
         U.size(pin, S * 0.9, S * 0.2); U.place(pin, cx, cy + S * 0.36);
-        stage.appendChild(pin);
+        world.appendChild(pin);
         const need = S * (round < 3 ? 6 : 9);
         let acc = 0, lastSq = 0, last = null, pid = null;
         busy = false;
@@ -273,9 +330,9 @@
         say('¡Amasa la masa! ¡Frota, frota!');
       }
 
-      // ---- 4: sauces: pick a bottle, rub it over the pizza ----------------------
+      // ---- 5: sauces: pick a bottle, rub it over the pizza ----------------------
       function phaseSauce() {
-        setStep(3);
+        setStep(4);
         busy = false;
         const sauce = q('.sauce');
         const bh = T * 0.95, bw = bh * 60 / 110;
@@ -285,23 +342,41 @@
           b.setAttribute('aria-label', s.name);
           U.size(b, bw, bh); U.place(b, slotX(i, SAUCES.length), trayY);
           b._s = s;
-          stage.appendChild(b);
+          world.appendChild(b);
           return b;
         });
         const cells = [];
         for (let x = -76; x <= 76; x += 16) for (let y = -76; y <= 76; y += 16) if (x * x + y * y <= 80 * 80) cells.push({ x, y, on: false });
-        let cov = 0, lastP = null, painting = false, shown = false, n = 0, pid = null;
+        let cov = 0, lastP = null, painting = false, shown = false, n = 0, pid = null, live = 0;
+        // splats are baked into one picture every 120 so he can spread sauce for as long as he likes
+        const cv = document.createElement('canvas');
+        cv.width = cv.height = 440;
+        const g2 = cv.getContext('2d');
+        function flatten() {
+          const cs = [...sauce.querySelectorAll('circle')];
+          cs.forEach(c => { g2.fillStyle = c.getAttribute('fill'); g2.beginPath(); g2.arc((+c.getAttribute('cx') + 110) * 2, (+c.getAttribute('cy') + 110) * 2, +c.getAttribute('r') * 2, 0, Math.PI * 2); g2.fill(); });
+          live = 0;
+          const old = [...sauce.querySelectorAll('image')];
+          const im = document.createElementNS(NS, 'image');
+          ['x', 'y'].forEach(a => im.setAttribute(a, -110));
+          ['width', 'height'].forEach(a => im.setAttribute(a, 220));
+          im.setAttribute('href', cv.toDataURL());
+          sauce.insertBefore(im, sauce.firstChild);
+          let done = false;
+          const swap = () => { if (done) return; done = true; cs.forEach(c => c.remove()); old.forEach(o => o.remove()); };
+          im.addEventListener('load', swap, { once: true });
+          sess.wait(500, swap);
+        }
         function paint(p) {
-          if (p.x * p.x + p.y * p.y > 96 * 96) return false;
-          if (lastP && U.dist(p.x, p.y, lastP.x, lastP.y) < 7) return true;
+          if (p.x * p.x + p.y * p.y > 96 * 96) { lastP = null; return; }
+          if (lastP && U.dist(p.x, p.y, lastP.x, lastP.y) < 7) return;
           lastP = p;
           const r = U.rand(15, 20);
-          if (sauce.childElementCount < 700) {
-            const c = document.createElementNS(NS, 'circle');
-            c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1)); c.setAttribute('r', r.toFixed(1));
-            c.setAttribute('fill', cur.c);
-            sauce.appendChild(c);
-          }
+          const c = document.createElementNS(NS, 'circle');
+          c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1)); c.setAttribute('r', r.toFixed(1));
+          c.setAttribute('fill', cur.c);
+          sauce.appendChild(c);
+          if (++live >= 120) flatten();
           if (++n % 8 === 0) SFX.paint();
           cells.forEach(c => { if (!c.on && U.dist(c.x, c.y, p.x, p.y) < r + 4) { c.on = true; cov++; } });
           if (!shown && cov >= cells.length * 0.45) {
@@ -309,7 +384,6 @@
             SFX.good(); chefHop(); say('¡Qué rica salsa!');
             nextBtn('¡Listo!', () => { painting = false; bottles.forEach(b => fadeOut(b)); phaseChop(); });
           }
-          return true;
         }
         ph = {
           hint: () => U.restart(bottles.find(b => b._s === cur), 'pop'),
@@ -319,10 +393,10 @@
               cur = b._s; sauceColor = cur.c;
               bottles.forEach(x => x.classList.toggle('on', x === b));
               SFX.pop(); say(cur.name);
-              return;
             }
-            painting = paint(toPz(p));
-            if (painting) { pid = e.pointerId; SFX.paint(); }
+            // any finger down starts a stroke, even from the bottle or the edge: it paints once it reaches the pizza
+            painting = true; pid = e.pointerId; lastP = null;
+            paint(toPz(p));
           },
           move(e, p) { if (painting && e.pointerId === pid) paint(toPz(p)); },
           up(e) { if (e.pointerId === pid) { painting = false; lastP = null; } }
@@ -330,10 +404,10 @@
         say('¡Elige la salsa y úntala!');
       }
 
-      // ---- 5: chop every ingredient on the board ---------------------------------
+      // ---- 6: chop every ingredient on the board ---------------------------------
       const bowls = [];
       function phaseChop() {
-        setStep(4);
+        setStep(5);
         wrap.classList.add('away');
         const BW = Math.min(S * 1.3, land ? W * 0.5 : W * 0.92), BH = BW / 1.5;
         const board = U.el('div', 'pz-obj', BOARD);
@@ -342,7 +416,7 @@
         const wx = cx + BW * 0.14, wy = cy;
         const knife = U.el('div', 'pz-knife', KNIFE);
         U.size(knife, KW, KW * 50 / 160); U.place(knife, wx + KW * 0.22, wy - WS * 0.2);
-        stage.append(board, knife);
+        world.append(board, knife);
         const bs = Math.min(T * 0.95, W * 0.9 / nIng);
         let k = 0, t = 0, whole = null, pile = [];
         function next() {
@@ -356,7 +430,7 @@
           t = 0;
           whole = U.el('div', 'pz-whole in', `<svg viewBox="-50 -50 100 100">${g.whole}</svg>`);
           U.size(whole, WS, WS); U.place(whole, wx, wy);
-          stage.appendChild(whole);
+          world.appendChild(whole);
           say(g.name);
           busy = false;
         }
@@ -366,7 +440,7 @@
           b.setAttribute('aria-label', g.name);
           U.size(b, bs, bs); U.place(b, slotX(k, nIng), trayY);
           b._g = g;
-          stage.appendChild(b); bowls.push(b);
+          world.appendChild(b); bowls.push(b);
           pile.forEach(p => { U.place(p, b._x + U.rand(-8, 8), b._y - bs * 0.2); p.style.opacity = 0; p.style.transform = 'scale(.5)'; sess.wait(550, () => p.remove()); });
           pile = [];
           SFX.plop();
@@ -384,7 +458,7 @@
             for (let j = 0; j < 2; j++) {
               const p = U.el('div', 'pz-piece', `<svg viewBox="-14 -14 28 28">${ings[k].piece}</svg>`);
               U.size(p, ps, ps); U.place(p, wx, wy);
-              stage.appendChild(p);
+              world.appendChild(p);
               void p.offsetWidth;
               U.place(p, cx - BW * 0.26 + U.rand(-BW * 0.13, BW * 0.13), cy + U.rand(-BH * 0.28, BH * 0.28));
               p.style.transform = `rotate(${U.randi(0, 359)}deg)`;
@@ -393,7 +467,7 @@
             if (t >= chopTaps) {
               busy = true;
               const w = whole; whole = null;
-              U.burst(stage, w._x, w._y, 10, [ings[k].dot, '#fff']);
+              U.burst(world, w._x, w._y, 10, [ings[k].dot, '#fff']);
               fadeOut(w, 300);
               SFX.good();
               sess.wait(500, collect);
@@ -405,9 +479,9 @@
         sess.wait(700, next);
       }
 
-      // ---- 6: build the pizza: tap a bowl or drag from it, as much as he likes --------
+      // ---- 7: build the pizza: tap a bowl or drag from it, as much as he likes --------
       function phaseBuild() {
-        setStep(5);
+        setStep(6);
         busy = false;
         const tops = q('.tops');
         const ps = 28 * S / 220;
@@ -421,7 +495,7 @@
           tops.appendChild(el);
           SFX.plop();
           const s = fromPz(p);
-          U.burst(stage, s.x, s.y, 5, [g.dot, '#fff']);
+          U.burst(world, s.x, s.y, 5, [g.dot, '#fff']);
           if (++placed >= 3 && !shown) {
             shown = true;
             say('¡Qué buena pinta! Pon más, o al horno.');
@@ -436,7 +510,7 @@
             U.restart(b, 'pop'); SFX.tap();
             const el = U.el('div', 'pz-piece pz-float', `<svg viewBox="-14 -14 28 28">${b._g.piece}</svg>`);
             U.size(el, ps * 1.15, ps * 1.15); U.place(el, p.x, p.y - ps * 0.6);
-            stage.appendChild(el);
+            world.appendChild(el);
             drag = { el, g: b._g, sx: p.x, sy: p.y, moved: false, pid: e.pointerId };
           },
           move(e, p) {
@@ -465,14 +539,14 @@
         say('¡Pon los ingredientes en la pizza!');
       }
 
-      // ---- 7: bake: into the oven, tap to stoke the fire --------------------------
+      // ---- 8: bake: into the oven, tap to stoke the fire --------------------------
       function phaseBake() {
-        setStep(6);
+        setStep(7);
         busy = true;
         bowls.forEach(b => fadeOut(b));
         const OW = land ? Math.min(W * 0.5, (bot - top) * 1.25) : Math.min(W * 0.92, (bot - top - Dh) * 1.2), OH = OW * 0.8;
         const back = U.el('div', 'pz-oven back', OVEN_BACK), front = U.el('div', 'pz-oven front', OVEN_FRONT);
-        [back, front].forEach(o => { U.size(o, OW, OH); U.place(o, cx, cy); stage.appendChild(o); });
+        [back, front].forEach(o => { U.size(o, OW, OH); U.place(o, cx, cy); world.appendChild(o); });
         const fire = back.querySelector('.fire'), crust = q('.crust');
         const floorY = cy - OH / 2 + OH * 204 / 240, mouthW = OW * 116 / 300;
         const s = mouthW * 0.9 / S;
@@ -486,7 +560,7 @@
             heat++;
             SFX.whoosh();
             fire.style.transform = `scale(${1 + heat * 0.12})`;
-            U.burst(stage, cx, floorY - OH * 0.15, 8, ['#ff7a2f', '#ffd23f', '#ff5a5f']);
+            U.burst(world, cx, floorY - OH * 0.15, 8, ['#ff7a2f', '#ffd23f', '#ff5a5f']);
             crust.setAttribute('fill', mix('#f3c98a', '#d98a3e', heat / heatNeed));
             if (heat >= heatNeed) {
               busy = true;
@@ -504,15 +578,15 @@
         };
       }
 
-      // ---- 8: the dino eats it, one slice per tap, then play again -------------------
+      // ---- 9: the dino eats it, one slice per tap, then play again -------------------
       function phaseEat() {
-        setStep(7);
+        setStep(8);
         chefHop();
         const steam = [0, 1, 2].map(i => {
           const st = U.el('div', 'pz-steam', STEAM);
           U.size(st, 22, 66); U.place(st, cx + (i - 1) * S * 0.22, cy - S * 0.5);
           st.style.animationDelay = (i * 0.6) + 's';
-          stage.appendChild(st);
+          world.appendChild(st);
           return st;
         });
         const step = 360 / slices, base = 180 - step / 2;
@@ -547,14 +621,14 @@
             const sl = U.el('div', 'pz-slice', sliceSvg(crustFill(), sauceColor, dots[0], dots[1]));
             U.size(sl, S * 0.34, S * 0.34 * 74 / 64); U.place(sl, c.x, c.y);
             sl.style.transform = `rotate(${mid + 90}deg)`;
-            stage.appendChild(sl);
+            world.appendChild(sl);
             void sl.offsetWidth;
             const m = mouth();
             U.place(sl, m.x, m.y); sl.style.transform = `rotate(${mid + 90}deg) scale(.35)`; sl.style.opacity = 0;
             sess.wait(450, () => {
               sl.remove();
               SFX.munch(); U.restart(chef, 'chomp'); sess.wait(300, () => chef.classList.remove('chomp'));
-              U.burst(stage, m.x, m.y, 6, ['#d98a3e', '#f3c98a', sauceColor]);
+              U.burst(world, m.x, m.y, 6, ['#d98a3e', '#f3c98a', sauceColor]);
               if (i === slices - 1) finish();
             });
           }
@@ -574,7 +648,7 @@
               const b = U.el('button', 'pz-btn big', AGAIN);
               b.setAttribute('aria-label', 'Otra pizza');
               U.size(b, 120, 120); U.place(b, cx, cy);
-              stage.appendChild(b);
+              world.appendChild(b);
               sess.on(b, 'click', () => { SFX.pop(); App.restart(); });
               say('¿Otra pizza?');
             });

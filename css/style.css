@@ -163,7 +163,8 @@ h1 span { color: #4fa3e0; }
 .pz-steps i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; transition: transform .3s, background .3s; }
 .pz-steps i.done { background: #9be15d; }
 .pz-steps i.on { background: #ffd23f; transform: scale(1.35); }
-.pz-tray { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; background: #fff8; border-top: 4px solid var(--ink); }
+.pz-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.pz-tray { position: absolute; left: -100vw; right: -100vw; bottom: -100vh; padding-bottom: 100vh; box-sizing: content-box; z-index: 2; background: #fff8; border-top: 4px solid var(--ink); }
 .pz-obj { position: absolute; z-index: 4; transition: opacity .4s, transform .4s; }
 .pz-obj > svg { width: 100%; height: 100%; overflow: visible; }
 .pz-obj.wiggle { animation: wiggle .5s; }
@@ -179,6 +180,8 @@ h1 span { color: #4fa3e0; }
 @keyframes pzpour { 40% { transform: rotate(-38deg) translate(-8%, 6%); } }
 .pz-drop { position: absolute; z-index: 5; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--ink); pointer-events: none; animation: pzdrop .55s ease-in both; }
 @keyframes pzdrop { to { transform: translate(var(--dx), var(--dy)) scale(.6); opacity: .2; } }
+.pz-spoon { position: absolute; z-index: 6; pointer-events: none; transform-origin: 50% 80%; }
+.pz-spoon svg { width: 100%; height: 100%; overflow: visible; }
 .pz-pin { position: absolute; z-index: 7; pointer-events: none; transition: opacity .3s; }
 .pz-whole { position: absolute; z-index: 5; pointer-events: none; transition: transform .25s, opacity .3s; }
 .pz-whole.in { animation: pzin .5s cubic-bezier(.3,1.4,.5,1); }
