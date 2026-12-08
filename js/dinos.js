@@ -387,14 +387,40 @@
   LIST.forEach(d => { BY[d.id] = d; });
   const cache = {};
 
+  const wrap = (inner, cls, name) => `<svg class="dino ${cls || ''}" viewBox="-10 -10 260 196" xmlns="http://www.w3.org/2000/svg" aria-label="${name}" role="img">${inner}</svg>`;
   function svg(id, cls) {
     const d = BY[id];
     if (!cache[id]) cache[id] = PLANS[d.plan](d);
-    return `<svg class="dino ${cls || ''}" viewBox="-10 -10 260 196" xmlns="http://www.w3.org/2000/svg" aria-label="${d.name}" role="img">${cache[id]}</svg>`;
+    return wrap(cache[id], cls, d.name);
+  }
+
+  // ---- colouring support ----
+  // Draw with marker colours, then tag every painted shape with its region
+  // (c body, b belly, a frill/plates/crest, p spots/stripes) and how much lighter/darker it was.
+  const SENT = { c: '#c80000', b: '#00c800', a: '#0000c8', p: '#c8c800' };
+  function region(hex) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const fam = [['c', r, g, b], ['b', g, r, b], ['a', b, r, g], ['p', Math.min(r, g), b, b]];
+    if (r !== g && fam[3]) fam.pop();
+    for (const [k, main, o1, o2] of fam) {
+      if (o1 !== o2 || main <= o1) continue;
+      if (o1 === 0) return [k, main / 200 - 1];
+      const amt = o1 / 255;
+      if (Math.abs(main - (200 + 55 * amt)) <= 2) return [k, amt];
+    }
+    return null;
+  }
+  function paintable(id) {
+    const d = Object.assign({}, BY[id], SENT);
+    const inner = PLANS[d.plan](d).replace(/(fill|stroke)="(#[0-9a-f]{6})"/g, (m, k, hex) => {
+      const r = region(hex);
+      return r ? `${k}="#ffffff" data-r="${r[0]}" data-a="${r[1].toFixed(3)}" data-k="${k}"` : m;
+    });
+    return wrap(inner, 'paint', d.name);
   }
 
   const LAND = LIST.filter(d => !['ptero', 'plesio', 'mosa', 'ichthy'].includes(d.plan));
   const HERBIVORES = LIST.filter(d => ['cera', 'stego', 'ankylo', 'sauro', 'orni'].includes(d.plan) && d.id !== 'dimetrodon');
 
-  window.Dino = { LIST, BY, LAND, HERBIVORES, svg, shade, OL };
+  window.Dino = { LIST, BY, LAND, HERBIVORES, svg, paintable, shade, OL };
 })();

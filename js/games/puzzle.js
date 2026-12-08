@@ -102,6 +102,7 @@
           stage.appendChild(whole);
           SFX.roar();
           sess.wait(600, () => { SFX.say(d.say + '!'); SFX.win(); U.confetti(stage); });
+          sess.wait(1300, () => U.award(stage, sess));
           sess.wait(1400, () => { whole.classList.add('walkaway'); whole.style.transform = `translateX(${W}px)`; });
           U.levelUp('puzzle');
           sess.wait(4400, () => App.restart());

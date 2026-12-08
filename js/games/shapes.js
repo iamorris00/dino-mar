@@ -93,6 +93,7 @@
           pop.classList.add('up');
           SFX.roar();
           sess.wait(700, () => { SFX.say(pd.say + '!'); U.confetti(stage); SFX.win(); });
+          sess.wait(1500, () => U.award(stage, sess));
           sess.wait(1300, () => pop.firstChild.classList.add('dance'));
           U.levelUp('shapes');
           sess.wait(4200, () => App.restart());

@@ -61,7 +61,7 @@
 
       function finish() {
         sess.wait(1100, () => {
-          SFX.win(); U.praise(); U.confetti(stage);
+          SFX.win(); U.praise(); U.confetti(stage); U.award(stage, sess);
           pieces.forEach(p => p.firstChild.classList.add('dance'));
           U.levelUp('shadows');
           sess.wait(3200, () => App.restart());

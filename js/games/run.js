@@ -134,6 +134,7 @@
         state = 'done';
         runner.classList.remove('walk', 'air', 'butt');
         SFX.win(); U.confetti(stage);
+        sess.wait(1600, () => U.award(stage, sess));
         mom.querySelector('.dino').classList.add('dance');
         runner.querySelector('.dino').classList.add('dance');
         SFX.say(`¡Encontraste el nido! ¡Tienes ${got} moras!`);

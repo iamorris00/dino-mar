@@ -50,6 +50,24 @@
         ],
         "createdAt": "2026-12-08T17:52:53.562Z",
         "reason": "Claude: the only clip-path polygon is .spark.star, a regular geometric 5-point star for confetti, not an organic contour"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "css/style.css"
+        ],
+        "createdAt": "2026-12-08T19:36:26.697Z",
+        "reason": "Claude: flagged .rails = xylophone's two wooden rails drawn as top/bottom borders; element has no border-radius"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-08T19:36:27.316Z",
+        "reason": "Claude: yellow glow on .xkey.next is the play-along cue telling a non-reading toddler which key to tap; functional, light background"
       }
     ]
   }

@@ -74,7 +74,7 @@
           U.restart(e.querySelector('.baby .dino'), 'bounce');
         }));
         sess.wait(start + n * 950 + 300, () => {
-          SFX.win(); U.confetti(stage);
+          SFX.win(); U.confetti(stage); U.award(stage, sess);
           SFX.say('¡' + NUM[n - 1] + ' bebés dinosaurio! ¡Bien!');
           eggs.forEach(e => e.querySelector('.baby .dino').classList.add('dance'));
         });

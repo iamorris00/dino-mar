@@ -36,6 +36,25 @@
       const base = diff().base;
       GAMES.forEach(g => { if (!g.noLevels) store.set('dm-lv-' + g.id, base); });
     },
+    // ---- sticker album: every finished round wins a dino for the Dino Book ----
+    stickers() {
+      try { const v = JSON.parse(store.get('dm-stickers')); if (Array.isArray(v)) return v; } catch (e) { /* first run */ }
+      return ['pachycephalosaurus', 'triceratops', 'brachiosaurus'];
+    },
+    award(stage, sess) {
+      const later = (ms, fn) => (sess ? sess.wait(ms, fn) : setTimeout(fn, ms));
+      const got = U.stickers();
+      const left = Dino.LIST.filter(d => !got.includes(d.id));
+      const d = left.length ? U.pick(left) : U.pick(Dino.LIST);
+      if (left.length) { got.push(d.id); store.set('dm-stickers', JSON.stringify(got)); }
+      const pop = U.el('div', 'sticker-pop', `<div class="sticker">${left.length ? '<i class="new">¡Nuevo!</i>' : ''}${Dino.svg(d.id)}<b>${d.name}</b></div>`);
+      stage.appendChild(pop);
+      SFX.sticker();
+      if (left.length) later(400, () => SFX.say('¡Nuevo dino! ' + d.say));
+      later(2300, () => pop.classList.add('away'));
+      later(3000, () => pop.remove());
+      return d;
+    },
     // n dinos from the same family: their shadows look alike (harder levels)
     similarDinos(n) {
       const fams = {};
@@ -176,6 +195,7 @@
       $('#game').classList.remove('hidden');
       $('#game').dataset.game = id;
       current = g;
+      if (g.quiet) Music.hold(true);
       App.restart();
       history.pushState({ game: id }, '');
     },
@@ -189,6 +209,7 @@
     },
     close(fromPop) {
       if (sess) sess.end();
+      if (current && current.quiet) Music.hold(false);
       sess = null; current = null;
       $('#stage').innerHTML = '';
       $('#game').classList.add('hidden');

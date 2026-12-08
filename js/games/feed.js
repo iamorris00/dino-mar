@@ -114,7 +114,7 @@
         foods.forEach(f => f.remove());
         feeder.classList.remove('walk');
         sess.wait(700, () => {
-          SFX.win(); U.confetti(stage);
+          SFX.win(); U.confetti(stage); U.award(stage, sess);
           SFX.say('¡Qué rico! ¡Panza llena! ¡Gracias, ' + U.KID + '!');
           flip.firstChild.classList.add('dance');
         });

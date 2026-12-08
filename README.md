@@ -13,7 +13,12 @@ No usa archivos de imagen ni de audio: los 59 dinosaurios se dibujan como SVG de
 | Dino hambriento | dirigir con el dedo | tocar/arrastrar y el dino camina hasta allí para comer 10 cosas |
 | Puzle de dinos | partes de un todo | piezas 2 → 3 → 4 para armar el dino |
 | ¡Corre, Pachy! | plataformas suave | Pachy camina solo; tocar para saltar (doble salto). Las rocas no hacen daño: las rompe con la cabeza |
-| Libro de dinos | nombres | los 59 dinos; tocar para verlo grande, deslizar para pasar |
+| Parejas | memoria | dar la vuelta a dos cartas para encontrar dinos iguales (2 → 8 parejas; al principio se ven un momento) |
+| Escondite | causa-efecto, atención | tocar arbustos, rocas y troncos para encontrar los dinos escondidos (en fácil asoma la cola) |
+| Colorear | colores, creatividad | elegir un color y tocar cuerpo, tripa, cresta o manchas; cada dino guarda sus colores |
+| Mezcla dinos | partes del cuerpo, humor | tocar la cola, el cuerpo o la cabeza para cambiarlos; el dado mezcla todo; el bicho recibe un nombre inventado |
+| Dino música | causa-efecto, ritmo | xilófono de 8 dinos; con Estrellita, Corderito o Escalera brilla la tecla siguiente |
+| Libro de dinos | nombres, colección | álbum de pegatinas: cada ronda terminada en cualquier juego regala un dino nuevo; los que faltan salen como sombras |
 
 ## Dificultad y niveles sin fin
 
@@ -28,6 +33,8 @@ Cada juego guarda su nivel en el móvil y sube uno cada vez que se completa una 
 | Dino hambriento | desde el nivel 3 la comida se mueve, cada vez un poco más rápido |
 | Puzle de dinos | 2 → 3 → 4 → 6 → 8 → 9 piezas, recorriendo los 59 dinos |
 | ¡Corre, Pachy! | niveles más largos, un poco más rápidos, moras altas (doble salto) y rocas dobles |
+| Parejas | 2 → 8 parejas; el vistazo inicial se acorta y desaparece desde el nivel 8 |
+| Escondite | 5 → 10 escondites y 2 → 5 dinos; desde el nivel 4 ya no asoma la cola |
 
 Nada penaliza: los errores solo devuelven la pieza a su sitio, no hay tiempo ni vidas. Si no toca nada durante unos segundos, una pieza parpadea como pista.
 

@@ -79,6 +79,16 @@
     bonk() { tone(160, 0.15, { to: 70, type: 'square', vol: 0.12 }); noise(0.15, { freq: 500, vol: 0.4 }); },
     smash() { noise(0.35, { freq: 1400, to: 200, vol: 0.5 }); tone(110, 0.25, { to: 50, vol: 0.3 }); },
     chirp() { tone(900, 0.09, { to: 1500, vol: 0.18 }); tone(1000, 0.1, { to: 1700, vol: 0.18, delay: 0.12 }); },
+    sticker() { notes([784, 988, 1175, 1568], 0.07, { type: 'triangle', vol: 0.18, dur: 0.3 }); noise(0.4, { filter: 'highpass', freq: 6000, vol: 0.08, delay: 0.2 }); },
+    rustle() { noise(0.25, { filter: 'bandpass', freq: 2500, vol: 0.35 }); noise(0.2, { filter: 'bandpass', freq: 1800, vol: 0.25, delay: 0.12 }); },
+    flip() { tone(1200, 0.05, { type: 'triangle', vol: 0.12 }); noise(0.05, { filter: 'highpass', freq: 3000, vol: 0.15 }); },
+    swap() { tone(500, 0.15, { to: 900, type: 'triangle', vol: 0.15 }); },
+    paint() { noise(0.12, { filter: 'bandpass', freq: 1200, vol: 0.3 }); tone(660, 0.1, { to: 990, vol: 0.12 }); },
+    // xylophone note: midi number
+    note(m) {
+      const f = 440 * Math.pow(2, (m - 69) / 12);
+      tone(f, 0.9, { vol: 0.32 }); tone(f * 4, 0.18, { vol: 0.06 }); tone(f * 2, 0.4, { vol: 0.05, type: 'triangle' });
+    },
     berry() { tone(880, 0.1, { to: 1320, type: 'sine', vol: 0.2 }); },
     roar() {
       noise(0.7, { freq: 500, to: 160, vol: 0.45 });
@@ -105,7 +115,7 @@
   const CHORDS = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62], [60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   let musicOn = localStorage.getItem('dm-music') !== '0';
-  let playing = false, step = 0, nextAt = 0, timer = 0;
+  let playing = false, held = false, step = 0, nextAt = 0, timer = 0;
 
   function marimba(m, at) {
     tone(hz(m), 0.55, { at, vol: 0.22, out: musicBus });
@@ -129,12 +139,14 @@
   const Music = {
     get on() { return musicOn; },
     start() {
-      if (playing || !musicOn || muted) return;
+      if (playing || held || !musicOn || muted) return;
       const c = ac(); if (!c) return;
       playing = true; step = 0; nextAt = c.currentTime + 0.15;
       timer = setInterval(tick, 60);
     },
     stop() { playing = false; clearInterval(timer); },
+    // games that make their own music hold the background tune while they run
+    hold(on) { held = on; if (on) Music.stop(); else Music.start(); },
     toggle() {
       musicOn = !musicOn;
       localStorage.setItem('dm-music', musicOn ? '1' : '0');
