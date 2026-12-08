@@ -1,5 +1,5 @@
 /* Offline support: cache everything on install, serve from cache first. Bump VERSION after changes. */
-const VERSION = 'dino-mar-v4';
+const VERSION = 'dino-mar-v5';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/dinos.js', 'js/sfx.js', 'js/core.js',
