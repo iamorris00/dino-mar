@@ -1,0 +1,56 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-08T17:52:15.013Z",
+        "reason": "Claude: only hit is the h1 title, orange fill with 2px dark text-stroke + dark shadow, legible; checker reads fill color only"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.3, 1.35, .5, 1)",
+        "createdAt": "2026-12-08T17:52:37.666Z",
+        "reason": "Claude: toddler cartoon game, springy snap/hop motion is domain-appropriate (dinos bouncing, pieces popping into place)"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "bouncel",
+        "createdAt": "2026-12-08T17:52:37.968Z",
+        "reason": "Claude: toddler cartoon game, springy snap/hop motion is domain-appropriate (dinos bouncing, pieces popping into place)"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "bounce",
+        "createdAt": "2026-12-08T17:52:38.308Z",
+        "reason": "Claude: toddler cartoon game, springy snap/hop motion is domain-appropriate (dinos bouncing, pieces popping into place)"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.3, 1.5, .5, 1)",
+        "createdAt": "2026-12-08T17:52:38.657Z",
+        "reason": "Claude: toddler cartoon game, springy snap/hop motion is domain-appropriate (dinos bouncing, pieces popping into place)"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.3, 1.6, .5, 1)",
+        "createdAt": "2026-12-08T17:52:39.007Z",
+        "reason": "Claude: toddler cartoon game, springy snap/hop motion is domain-appropriate (dinos bouncing, pieces popping into place)"
+      },
+      {
+        "rule": "organic-clip-path",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-08T17:52:53.562Z",
+        "reason": "Claude: the only clip-path polygon is .spark.star, a regular geometric 5-point star for confetti, not an organic contour"
+      }
+    ]
+  }
+}

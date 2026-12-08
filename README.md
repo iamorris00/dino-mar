@@ -1,0 +1,56 @@
+# Dino Mar
+
+Juegos de dinosaurios para Mar (3–4 años). Funciona en el móvil como PWA: se puede instalar en la pantalla de inicio y jugar sin internet.
+No usa archivos de imagen ni de audio: los 59 dinosaurios se dibujan como SVG desde `js/dinos.js`, y la música y los efectos se sintetizan en `js/sfx.js`.
+
+## Juegos
+
+| Juego | Qué aprende | Cómo se juega |
+|---|---|---|
+| Sombras | emparejar formas | arrastrar cada dino a su sombra (2 → 3 → 4 dinos) |
+| Caja de formas | formas y colores | meter las formas en sus agujeros; al final sale un dino de la caja |
+| Huevos sorpresa | causa-efecto, contar | tocar cada huevo 3 veces para que nazca un bebé; luego se cuentan |
+| Dino hambriento | dirigir con el dedo | tocar/arrastrar y el dino camina hasta allí para comer 10 cosas |
+| Puzle de dinos | partes de un todo | piezas 2 → 3 → 4 para armar el dino |
+| ¡Corre, Pachy! | plataformas suave | Pachy camina solo; tocar para saltar (doble salto). Las rocas no hacen daño: las rompe con la cabeza |
+| Libro de dinos | nombres | los 59 dinos; tocar para verlo grande, deslizar para pasar |
+
+Nada penaliza: los errores solo devuelven la pieza a su sitio, no hay tiempo ni vidas. Si no toca nada durante unos segundos, una pieza parpadea como pista.
+
+## Probar en el ordenador
+
+```
+python -m http.server 8000
+```
+y abrir http://localhost:8000
+
+## Ponerlo en el móvil
+
+Las PWA necesitan HTTPS. La forma más fácil: subir la carpeta entera a un hosting estático gratuito (Netlify Drop, Cloudflare Pages o GitHub Pages).
+Luego abrir la URL en el móvil:
+- **Android (Chrome):** menú ⋮ → *Instalar aplicación*.
+- **iPhone (Safari):** Compartir → *Añadir a pantalla de inicio*.
+
+Tras cambiar archivos, sube el número de `VERSION` en `sw.js` para que el móvil descargue la versión nueva.
+
+## Añadir la voz (IA)
+
+Todos los juegos ya llaman a `SFX.say('¡Texto en español!')` (nombres de dinos, formas, números, felicitaciones). Ahora mismo no suena nada.
+Para conectar tu voz, define `window.DinoVoice` antes de que se cargue `js/sfx.js` (o en cualquier momento):
+
+```html
+<script>
+  // Ejemplo con clips pregrabados: voice/triceratops.mp3, voice/muy-bien.mp3 ...
+  const slug = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  let current;
+  window.DinoVoice = text => { if (current) current.pause(); current = new Audio('voice/' + slug(text) + '.mp3'); current.play().catch(() => {}); };
+</script>
+```
+
+Para ver todas las frases que se dicen: `grep -rn "say" js/`. Si añades clips, inclúyelos en la lista `FILES` de `sw.js` para que funcionen sin internet.
+
+## Cambiar cosas
+
+- Nombre del niño: `KID` en `js/core.js`.
+- Dinos (colores, nombres): la lista `L` en `js/dinos.js`.
+- Música: `MELODY`, `BASS`, `CHORDS` y `BPM` en `js/sfx.js`.

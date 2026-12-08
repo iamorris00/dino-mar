@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Dino Mar</title>
+  <meta name="claude:search" content="Colección de juegos de dinosaurios para niños pequeños, en español, pensada para el móvil. Incluye emparejar sombras, caja de formas, huevos sorpresa, un dino al que se guía con el dedo para comer, puzles y un juego de plataformas suave. Dibujos de dinosaurios coloridos y redondeados con música alegre. Juegos educativos infantiles tipo toddler games.">
+  <meta name="theme-color" content="#bfe9ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Dino Mar">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <section id="home" class="screen">
+    <div class="top">
+      <h1>Dino <span>Mar</span></h1>
+      <div class="btns">
+      <button id="musicBtn" class="icon-btn" aria-label="Música encendida">
+        <svg viewBox="0 0 32 32" fill="none" stroke="#2b2340" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 24V7l14-3v17"/><circle cx="8.5" cy="24" r="4" fill="#ff8a3d"/><circle cx="22.5" cy="21" r="4" fill="#ff8a3d"/>
+          <path class="slash" d="M4 4l24 24"/>
+        </svg>
+      </button>
+      <button id="muteBtn" class="icon-btn" aria-label="Sonido encendido">
+        <svg viewBox="0 0 32 32" fill="none" stroke="#2b2340" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h5l7-6v20l-7-6H5z" fill="#ffd23f"/>
+          <path class="waves" d="M21 11a6 6 0 0 1 0 10M24 7a11 11 0 0 1 0 18"/>
+          <path class="slash" d="M21 11l8 10M29 11l-8 10"/>
+        </svg>
+      </button>
+      </div>
+    </div>
+    <div id="hero"></div>
+    <div id="tiles"></div>
+    <p class="parent-note">Para los mayores: añade esta página a la pantalla de inicio para jugar a pantalla completa y sin internet.</p>
+  </section>
+
+  <section id="game" class="screen hidden">
+    <div id="stage" class="stage"></div>
+    <button id="homeBtn" class="icon-btn" aria-label="Inicio">
+      <svg viewBox="0 0 32 32" fill="#ff8a3d" stroke="#2b2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M4 15 16 5l12 10"/><path d="M8 13v14h16V13"/><path d="M13 27v-8h6v8" fill="#fff"/>
+      </svg>
+    </button>
+  </section>
+
+  <script src="js/dinos.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/games/shadows.js"></script>
+  <script src="js/games/shapes.js"></script>
+  <script src="js/games/eggs.js"></script>
+  <script src="js/games/feed.js"></script>
+  <script src="js/games/puzzle.js"></script>
+  <script src="js/games/run.js"></script>
+  <script src="js/games/book.js"></script>
+</body>
+</html>
