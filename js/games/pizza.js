@@ -248,7 +248,7 @@
         U.size(pin, S * 0.9, S * 0.2); U.place(pin, cx, cy + S * 0.36);
         stage.appendChild(pin);
         const need = S * (round < 3 ? 6 : 9);
-        let acc = 0, lastSq = 0, last = null;
+        let acc = 0, lastSq = 0, last = null, pid = null;
         busy = false;
         const grow = amt => {
           if (busy) return;
@@ -266,9 +266,9 @@
         const movePin = p => U.place(pin, Math.max(cx - S * 0.35, Math.min(cx + S * 0.35, p.x)), Math.max(cy - S * 0.45, Math.min(cy + S * 0.45, p.y)));
         ph = {
           hint: () => U.restart(pin, 'wiggle'),
-          down(e, p) { if (busy) return; last = p; movePin(p); grow(S * 0.3); },
-          move(e, p) { if (!last || busy) return; grow(U.dist(p.x, p.y, last.x, last.y)); last = p; movePin(p); },
-          up() { last = null; }
+          down(e, p) { if (busy) return; pid = e.pointerId; last = p; movePin(p); grow(S * 0.3); },
+          move(e, p) { if (!last || busy || e.pointerId !== pid) return; grow(U.dist(p.x, p.y, last.x, last.y)); last = p; movePin(p); },
+          up(e) { if (e.pointerId === pid) last = null; }
         };
         say('¡Amasa la masa! ¡Frota, frota!');
       }
@@ -290,7 +290,7 @@
         });
         const cells = [];
         for (let x = -76; x <= 76; x += 16) for (let y = -76; y <= 76; y += 16) if (x * x + y * y <= 80 * 80) cells.push({ x, y, on: false });
-        let cov = 0, lastP = null, painting = false, shown = false, n = 0;
+        let cov = 0, lastP = null, painting = false, shown = false, n = 0, pid = null;
         function paint(p) {
           if (p.x * p.x + p.y * p.y > 96 * 96) return false;
           if (lastP && U.dist(p.x, p.y, lastP.x, lastP.y) < 7) return true;
@@ -322,10 +322,10 @@
               return;
             }
             painting = paint(toPz(p));
-            if (painting) SFX.paint();
+            if (painting) { pid = e.pointerId; SFX.paint(); }
           },
-          move(e, p) { if (painting) paint(toPz(p)); },
-          up() { painting = false; lastP = null; }
+          move(e, p) { if (painting && e.pointerId === pid) paint(toPz(p)); },
+          up(e) { if (e.pointerId === pid) { painting = false; lastP = null; } }
         };
         say('¡Elige la salsa y úntala!');
       }
@@ -425,27 +425,27 @@
           if (++placed >= 3 && !shown) {
             shown = true;
             say('¡Qué buena pinta! Pon más, o al horno.');
-            nextBtn('¡Al horno!', phaseBake);
+            nextBtn('¡Al horno!', () => { if (drag) { drag.el.remove(); drag = null; } phaseBake(); });
           }
         }
         ph = {
           hint: () => { const b = U.pick(bowls); if (b) U.restart(b, 'pop'); },
           down(e, p) {
             const b = e.target.closest('.pz-bowl');
-            if (!b || busy) return;
+            if (!b || busy || drag) return;
             U.restart(b, 'pop'); SFX.tap();
             const el = U.el('div', 'pz-piece pz-float', `<svg viewBox="-14 -14 28 28">${b._g.piece}</svg>`);
             U.size(el, ps * 1.15, ps * 1.15); U.place(el, p.x, p.y - ps * 0.6);
             stage.appendChild(el);
-            drag = { el, g: b._g, sx: p.x, sy: p.y, moved: false };
+            drag = { el, g: b._g, sx: p.x, sy: p.y, moved: false, pid: e.pointerId };
           },
           move(e, p) {
-            if (!drag) return;
+            if (!drag || e.pointerId !== drag.pid) return;
             if (U.dist(p.x, p.y, drag.sx, drag.sy) > 12) drag.moved = true;
             U.place(drag.el, p.x, p.y - ps * 0.6);
           },
-          up() {
-            if (!drag) return;
+          up(e) {
+            if (!drag || e.pointerId !== drag.pid) return;
             const d = drag; drag = null;
             if (!d.moved) {
               // a tap drops a piece somewhere on the pizza
@@ -553,7 +553,7 @@
             U.place(sl, m.x, m.y); sl.style.transform = `rotate(${mid + 90}deg) scale(.35)`; sl.style.opacity = 0;
             sess.wait(450, () => {
               sl.remove();
-              SFX.munch(); U.restart(chef, 'chomp');
+              SFX.munch(); U.restart(chef, 'chomp'); sess.wait(300, () => chef.classList.remove('chomp'));
               U.burst(stage, m.x, m.y, 6, ['#d98a3e', '#f3c98a', sauceColor]);
               if (i === slices - 1) finish();
             });

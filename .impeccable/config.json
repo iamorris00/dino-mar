@@ -68,6 +68,18 @@
         ],
         "createdAt": "2026-12-08T19:36:27.316Z",
         "reason": "Claude: yellow glow on .xkey.next is the play-along cue telling a non-reading toddler which key to tap; functional, light background"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.4, 1.2, .5, 1)",
+        "createdAt": "2026-12-08T22:00:07.000Z",
+        "reason": "Claude: toddler cartoon game, springy pop for pizza moving into the oven and ingredients sliding onto the board; same sanctioned exception as the other games"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.3, 1.4, .5, 1)",
+        "createdAt": "2026-12-08T22:00:07.000Z",
+        "reason": "Claude: toddler cartoon game, springy pop for pizza moving into the oven and ingredients sliding onto the board; same sanctioned exception as the other games"
       }
     ]
   }
