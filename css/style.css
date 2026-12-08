@@ -157,6 +157,61 @@ h1 span { color: #4fa3e0; }
 .egg.open .baby { transform: scale(1); }
 .egg.tapw { animation: wiggle .4s; }
 
+/* ---------- pizza ---------- */
+.stage-pizza { background: linear-gradient(180deg, #0000 0 64%, #e0a46a 64% 65.5%, #cf9258 65.5%), repeating-conic-gradient(#fff6ea 0 25%, #ffe9d2 0 50%) 0 0 / 56px 56px; }
+.pz-steps { position: absolute; z-index: 20; top: max(16px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px 12px; background: #fffb; border: 3px solid var(--ink); border-radius: 30px; pointer-events: none; }
+.pz-steps i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; transition: transform .3s, background .3s; }
+.pz-steps i.done { background: #9be15d; }
+.pz-steps i.on { background: #ffd23f; transform: scale(1.35); }
+.pz-tray { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; background: #fff8; border-top: 4px solid var(--ink); }
+.pz-obj { position: absolute; z-index: 4; transition: opacity .4s, transform .4s; }
+.pz-obj > svg { width: 100%; height: 100%; overflow: visible; }
+.pz-obj.wiggle { animation: wiggle .5s; }
+.pz-pizza { transition: transform .9s cubic-bezier(.4,1.2,.5,1), opacity .4s; }
+.pz-pizza .pz { transition: transform .25s; }
+.pz-pizza.squish { animation: pzsquish .3s; }
+.pz-pizza.away { opacity: 0; transform: scale(.5); }
+@keyframes pzsquish { 50% { transform: scale(1.07, .93); } }
+.pz-gone { opacity: 0 !important; transform: scale(.6) !important; transition: opacity .4s, transform .4s !important; pointer-events: none; }
+.pz-tool { position: absolute; z-index: 6; pointer-events: none; transform-origin: 30% 90%; }
+.pz-tool svg, .pz-pin svg, .pz-knife svg, .pz-whole svg, .pz-piece svg, .pz-bowl svg, .pz-bottle svg, .pz-oven svg, .pz-steam svg, .pz-slice svg, .pz-chef svg { width: 100%; height: 100%; overflow: visible; }
+.pz-tool.pour { animation: pzpour .5s; }
+@keyframes pzpour { 40% { transform: rotate(-38deg) translate(-8%, 6%); } }
+.pz-drop { position: absolute; z-index: 5; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--ink); pointer-events: none; animation: pzdrop .55s ease-in both; }
+@keyframes pzdrop { to { transform: translate(var(--dx), var(--dy)) scale(.6); opacity: .2; } }
+.pz-pin { position: absolute; z-index: 7; pointer-events: none; transition: opacity .3s; }
+.pz-whole { position: absolute; z-index: 5; pointer-events: none; transition: transform .25s, opacity .3s; }
+.pz-whole.in { animation: pzin .5s cubic-bezier(.3,1.4,.5,1); }
+@keyframes pzin { from { transform: translateX(60vw) rotate(60deg); } }
+.pz-knife { position: absolute; z-index: 7; pointer-events: none; transform-origin: 85% 50%; transform: rotate(-30deg); }
+.pz-knife.chop { animation: pzchop .22s; }
+@keyframes pzchop { 50% { transform: rotate(10deg); } }
+.pz-piece { position: absolute; z-index: 6; pointer-events: none; transition: left .45s ease-out, top .45s ease-out, opacity .45s, transform .45s; }
+.pz-piece.pz-float { z-index: 30; transition: none; filter: drop-shadow(0 6px 3px #0003); }
+.pz-bowl { position: absolute; z-index: 9; cursor: pointer; touch-action: none; }
+.pz-bottle { position: absolute; z-index: 9; cursor: pointer; touch-action: none; transform-origin: 50% 100%; transition: transform .2s; }
+.pz-bottle.on { transform: translateY(-12%) rotate(-8deg); }
+.pz-bottle.on::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: -10px; height: 6px; border-radius: 3px; background: var(--ink); }
+.pop { animation: pzpop .4s; }
+@keyframes pzpop { 40% { transform: translateY(-14%) scale(1.1); } }
+.pz-btn { position: absolute; z-index: 30; border-radius: 50%; border: 4px solid var(--ink); background: #9be15d; box-shadow: 0 6px 0 var(--ink); display: grid; place-items: center; animation: pzbeat 1.2s ease-in-out infinite; }
+.pz-btn svg { width: 55%; height: 55%; }
+.pz-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); animation: none; }
+.pz-btn.big { background: #ffd23f; }
+@keyframes pzbeat { 50% { transform: scale(1.08); } }
+.pz-oven { position: absolute; z-index: 3; transition: opacity .5s; animation: pzovenin .5s cubic-bezier(.3,1.4,.5,1); }
+.pz-oven.front { z-index: 5; pointer-events: none; }
+.pz-oven.wiggle { animation: wiggle .5s; }
+@keyframes pzovenin { from { transform: scale(.3); opacity: 0; } }
+.pz-oven .fire { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .3s; }
+.pz-oven .flick { transform-box: fill-box; transform-origin: 50% 100%; animation: pzflick .35s ease-in-out infinite alternate; }
+@keyframes pzflick { to { transform: scale(1.06, .9); } }
+.pz-steam { position: absolute; z-index: 6; pointer-events: none; opacity: 0; animation: pzsteam 2s ease-in-out infinite; }
+@keyframes pzsteam { 0% { transform: translateY(0) scale(.8); opacity: 0; } 30% { opacity: .85; } 100% { transform: translateY(-70px) scale(1.2); opacity: 0; } }
+.pz-chef { position: absolute; z-index: 8; cursor: pointer; transition: left 1.1s ease-in-out, top 1.1s ease-in-out; }
+.pz-chef.chomp > .dino { animation: chomp .25s; }
+.pz-slice { position: absolute; z-index: 12; pointer-events: none; transition: left .45s ease-in, top .45s ease-in, transform .45s ease-in, opacity .45s ease-in; }
+
 /* ---------- feed ---------- */
 .stage-feed { background: linear-gradient(180deg, #bde8ff 0%, #e6f7ff 26%, #9bd774 26%, #7cc35a 100%); }
 .feeder { position: absolute; z-index: 10; pointer-events: none; }

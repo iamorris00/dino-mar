@@ -10,6 +10,7 @@ No usa archivos de imagen ni de audio: los 59 dinosaurios se dibujan como SVG de
 | Sombras | emparejar formas | arrastrar cada dino a su sombra (2 → 3 → 4 dinos) |
 | Caja de formas | formas y colores | meter las formas en sus agujeros; al final sale un dino de la caja |
 | Huevos sorpresa | causa-efecto, contar | tocar cada huevo 3 veces para que nazca un bebé; luego se cuentan |
+| Dino pizza | secuencias, motricidad | harina y agua (tocar), amasar frotando, elegir y untar salsas, cortar ingredientes, poner todos los que quiera, al horno (tocar el fuego) y el dino se la come trozo a trozo |
 | Dino hambriento | dirigir con el dedo | tocar/arrastrar y el dino camina hasta allí para comer 10 cosas |
 | Puzle de dinos | partes de un todo | piezas 2 → 3 → 4 para armar el dino |
 | ¡Corre, Pachy! | plataformas suave | Pachy camina solo; tocar para saltar (doble salto). Las rocas no hacen daño: las rompe con la cabeza |
@@ -30,6 +31,7 @@ Cada juego guarda su nivel en el móvil y sube uno cada vez que se completa una 
 | Sombras | 2 → 5 dinos; desde el nivel 8, sombras de la misma familia (se parecen) |
 | Caja de formas | 3 → 8 formas (6 en vertical); desde el nivel 6 entran óvalo, luna, pentágono y rectángulo |
 | Huevos sorpresa | 3 → 6 huevos que contar; cada huevo pide 3, 4 y luego 5 toques |
+| Dino pizza | 3 → 6 ingredientes que cortar con 3, 4 y luego 5 cortes; más harina, más amasado y 8 trozos en vez de 6 |
 | Dino hambriento | desde el nivel 3 la comida se mueve, cada vez un poco más rápido |
 | Puzle de dinos | 2 → 3 → 4 → 6 → 8 → 9 piezas, recorriendo los 59 dinos |
 | ¡Corre, Pachy! | niveles más largos, un poco más rápidos, moras altas (doble salto) y rocas dobles |

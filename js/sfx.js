@@ -90,6 +90,13 @@
       tone(f, 0.9, { vol: 0.32 }); tone(f * 4, 0.18, { vol: 0.06 }); tone(f * 2, 0.4, { vol: 0.05, type: 'triangle' });
     },
     berry() { tone(880, 0.1, { to: 1320, type: 'sine', vol: 0.2 }); },
+    // kitchen sounds (Dino pizza)
+    poof() { noise(0.28, { filter: 'lowpass', freq: 900, to: 300, vol: 0.35 }); },
+    splash() { noise(0.3, { filter: 'bandpass', freq: 1500, to: 500, vol: 0.4 }); tone(620, 0.15, { to: 300, vol: 0.1 }); },
+    squish() { tone(190, 0.14, { to: 120, vol: 0.25 }); noise(0.1, { freq: 400, vol: 0.2 }); },
+    chop() { noise(0.06, { filter: 'highpass', freq: 2500, vol: 0.4 }); tone(240, 0.08, { type: 'square', to: 120, vol: 0.1 }); },
+    whoosh() { noise(0.45, { filter: 'bandpass', freq: 400, to: 1600, vol: 0.45 }); },
+    ding() { tone(1568, 0.7, { vol: 0.22 }); tone(2093, 0.9, { vol: 0.16, delay: 0.14 }); },
     roar() {
       noise(0.7, { freq: 500, to: 160, vol: 0.45 });
       tone(120, 0.7, { type: 'sawtooth', to: 70, vol: 0.12 });
