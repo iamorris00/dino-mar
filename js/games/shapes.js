@@ -15,10 +15,14 @@
     triangle: { say: 'triángulo amarillo', col: '#ffc93c', d: 'M50 8L93 88H7Z' },
     star: { say: 'estrella verde', col: '#7fd04b', d: starPath(50, 54, 46, 20) },
     heart: { say: 'corazón rosa', col: '#ff7eb6', d: 'M50 90C14 64 4 42 14 26 24 10 44 12 50 30 56 12 76 10 86 26 96 42 86 64 50 90Z' },
-    diamond: { say: 'rombo morado', col: '#a979ff', d: 'M50 4L90 50L50 96L10 50Z' }
+    diamond: { say: 'rombo morado', col: '#a979ff', d: 'M50 4L90 50L50 96L10 50Z' },
+    oval: { say: 'óvalo naranja', col: '#ff9f43', d: 'M50 22a44 28 0 1 0 0.01 0Z' },
+    moon: { say: 'luna celeste', col: '#5ccfee', d: 'M62 6A44 44 0 1 0 94 70A36 36 0 1 1 62 6Z' },
+    pentagon: { say: 'pentágono turquesa', col: '#26b5a5', d: 'M50 6L93 38L77 92H23L7 38Z' },
+    rect: { say: 'rectángulo marrón', col: '#b07842', d: 'M4 26h92v48h-92Z' }
   };
   const shapeSvg = (k, fill) => `<svg viewBox="-4 -4 108 108" width="100%" height="100%"><path d="${SHAPES[k].d}" fill="${fill || SHAPES[k].col}"/></svg>`;
-  let round = 0, introDone = false;
+  let introDone = false;
   const POPPERS = ['triceratops', 'pachycephalosaurus', 'brachiosaurus', 'stegosaurus', 'trex', 'parasaurolophus', 'ankylosaurus', 'spinosaurus', 'diplodocus', 'velociraptor'];
 
   App.register({
@@ -29,8 +33,11 @@
       <div class="ta" style="left:30%;top:52%;width:36%;height:46%">${shapeSvg('heart')}</div>`,
     start(stage, sess) {
       const W = stage.clientWidth, H = stage.clientHeight, land = W > H;
-      const n = round < 2 ? 3 : round < 4 ? 4 : round < 6 ? 5 : 6;
-      const kinds = round < 2 ? ['circle', 'square', 'triangle'] : U.sample(Object.keys(SHAPES), n);
+      const round = U.level('shapes');
+      // 3 → 8 shapes; the trickier ones (oval vs circle, rectangle vs square...) join from level 5
+      const n = Math.min(3 + Math.floor(round / 2), land ? 8 : 6);
+      const basic = ['circle', 'square', 'triangle', 'star', 'heart', 'diamond'];
+      const kinds = round < 2 ? ['circle', 'square', 'triangle'] : U.sample(round < 5 ? basic : Object.keys(SHAPES), n);
       const s = Math.min(W / (n + 1.2), H * (land ? 0.24 : 0.16), 140);
       // the box
       const bw = Math.min(W * 0.92, s * 1.25 * n + s * 0.8), bh = s * 2;
@@ -87,7 +94,7 @@
           SFX.roar();
           sess.wait(700, () => { SFX.say(pd.say + '!'); U.confetti(stage); SFX.win(); });
           sess.wait(1300, () => pop.firstChild.classList.add('dance'));
-          round++;
+          U.levelUp('shapes');
           sess.wait(4200, () => App.restart());
         });
       }

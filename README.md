@@ -15,6 +15,20 @@ No usa archivos de imagen ni de audio: los 59 dinosaurios se dibujan como SVG de
 | ¡Corre, Pachy! | plataformas suave | Pachy camina solo; tocar para saltar (doble salto). Las rocas no hacen daño: las rompe con la cabeza |
 | Libro de dinos | nombres | los 59 dinos; tocar para verlo grande, deslizar para pasar |
 
+## Dificultad y niveles sin fin
+
+En el inicio hay tres botones: **Fácil** (empieza en nivel 1), **Medio** (nivel 4) y **Difícil** (nivel 7). Al elegir uno, todos los juegos vuelven a ese nivel.
+Cada juego guarda su nivel en el móvil y sube uno cada vez que se completa una ronda, sin límite. Cada tarjeta muestra su nivel actual.
+
+| Juego | Cómo se vuelve más difícil |
+|---|---|
+| Sombras | 2 → 5 dinos; desde el nivel 8, sombras de la misma familia (se parecen) |
+| Caja de formas | 3 → 8 formas (6 en vertical); desde el nivel 6 entran óvalo, luna, pentágono y rectángulo |
+| Huevos sorpresa | 3 → 6 huevos que contar; cada huevo pide 3, 4 y luego 5 toques |
+| Dino hambriento | desde el nivel 3 la comida se mueve, cada vez un poco más rápido |
+| Puzle de dinos | 2 → 3 → 4 → 6 → 8 → 9 piezas, recorriendo los 59 dinos |
+| ¡Corre, Pachy! | niveles más largos, un poco más rápidos, moras altas (doble salto) y rocas dobles |
+
 Nada penaliza: los errores solo devuelven la pieza a su sitio, no hay tiempo ni vidas. Si no toca nada durante unos segundos, una pieza parpadea como pista.
 
 ## Probar en el ordenador

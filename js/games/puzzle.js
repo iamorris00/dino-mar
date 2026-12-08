@@ -3,13 +3,11 @@
   'use strict';
   const ORDER = ['triceratops', 'pachycephalosaurus', 'brachiosaurus', 'trex', 'stegosaurus', 'spinosaurus', 'parasaurolophus',
     'ankylosaurus', 'pteranodon', 'styracosaurus', 'diplodocus', 'velociraptor', 'dilophosaurus', 'plesiosaurus', 'kentrosaurus', 'corythosaurus'];
-  // clip rectangles as fractions [x0, y0, x1, y1]
-  const CUTS = {
-    2: [[0, 0, 0.5, 1], [0.5, 0, 1, 1]],
-    3: [[0, 0, 0.36, 1], [0.36, 0, 0.66, 1], [0.66, 0, 1, 1]],
-    4: [[0, 0, 0.5, 0.52], [0.5, 0, 1, 0.52], [0, 0.52, 0.5, 1], [0.5, 0.52, 1, 1]]
-  };
-  let round = 0, introDone = false;
+  // all other dinos follow the favourites, so the puzzle never runs out
+  const ALL = ORDER.concat(Dino.LIST.map(d => d.id).filter(id => !ORDER.includes(id)));
+  // pieces per level as [columns, rows]: 2 → 3 → 4 → 6 → 8 → 9 (then 9 forever, with new dinos)
+  const GRIDS = [[2, 1], [2, 1], [3, 1], [3, 1], [2, 2], [2, 2], [3, 2], [3, 2], [4, 2], [3, 3]];
+  let introDone = false;
 
   App.register({
     id: 'puzzle', name: 'Puzle de dinos', say: '¡Puzle de dinos!', color: '#c7a6ff',
@@ -17,12 +15,13 @@
       <div class="ta" style="left:38%;top:2%;width:60%;height:84%;clip-path:inset(0 0 0 50%)">${Dino.svg('triceratops')}</div>`,
     start(stage, sess) {
       const W = stage.clientWidth, H = stage.clientHeight, land = W > H * 1.1;
-      const k = round < 2 ? 2 : round < 4 ? 3 : 4;
-      const d = Dino.BY[ORDER[round % ORDER.length]];
       // target area + where loose pieces wait
+      const round = U.level('puzzle');
+      const [cols, rows] = GRIDS[Math.min(round, GRIDS.length - 1)], k = cols * rows;
+      const d = Dino.BY[ALL[round % ALL.length]];
       let TW, cx, cy, area;
       if (land) {
-        TW = Math.min(W * 0.46, H * 0.72 * 260 / 196);
+        TW = Math.min(W * (k >= 6 ? 0.42 : 0.46), H * 0.72 * 260 / 196);
         cx = W - TW / 2 - W * 0.04; cy = H * 0.54;
         area = [W * 0.03, H * 0.16, cx - TW / 2 - W * 0.03, H * 0.97];
       } else {
@@ -32,11 +31,11 @@
       }
       const TH = TW * 196 / 260;
       const ghost = U.el('div', 'ghost', Dino.svg(d.id));
-      U.size(ghost, TW * 1.04, TH * 1.06); U.place(ghost, cx, cy);
+      U.size(ghost, TW, TH); U.place(ghost, cx, cy);
       stage.appendChild(ghost);
 
-      const cuts = CUTS[k];
-      const cols = k === 4 ? 2 : k, rows = k === 4 ? 2 : 1;
+      const cuts = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cuts.push([c / cols, r / rows, (c + 1) / cols, (r + 1) / rows]);
       const spots = [];
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         spots.push([area[0] + (area[2] - area[0]) * (c + 0.5) / cols, area[1] + (area[3] - area[1]) * (r + 0.5) / rows]);
@@ -47,7 +46,7 @@
       const pieces = cuts.map((c, i) => {
         const [x0, y0, x1, y1] = c;
         const p = U.el('div', 'drag piece', `<div class="inner">${Dino.svg(d.id)}</div>`);
-        p.firstChild.style.clipPath = `inset(${y0 * 100}% ${(1 - x1) * 100}% ${(1 - y1) * 100}% ${x0 * 100}%)`;
+        p.firstChild.style.clipPath = `inset(${y0 * 100}% ${(1 - x1) * 100}% ${(1 - y1) * 100}% ${x0 * 100}% round 10px)`;
         U.size(p, TW, TH);
         // centre of the visible part relative to the piece centre
         const ox = ((x0 + x1) / 2 - 0.5) * TW, oy = ((y0 + y1) / 2 - 0.5) * TH;
@@ -55,7 +54,8 @@
         p.style.pointerEvents = 'none';
         p.firstChild.style.pointerEvents = 'auto';
         const [sx, sy] = spots[order[i]];
-        U.home(p, sx - ox + U.rand(-10, 10), sy - oy + U.rand(-10, 10));
+        const j = rows > 1 ? 0 : 10;
+        U.home(p, sx - ox + U.rand(-j, j), sy - oy + U.rand(-j, j));
         stage.appendChild(p);
         dragInner(p, () => {
           if (U.dist(p._x, p._y, cx, cy) > TW * 0.2) return false;
@@ -63,6 +63,7 @@
           p.classList.add('done');
           SFX.good();
           U.burst(stage, cx + ox, cy + oy, 10);
+          p.classList.add('placed');
           if (++placed === k) finish();
           return true;
         });
@@ -81,7 +82,6 @@
           sx = e.clientX; sy = e.clientY; ex = p._x; ey = p._y;
           p.style.transition = '';
           p.classList.add('dragging');
-          stage.appendChild(p);
         });
         sess.on(inner, 'pointermove', e => { if (e.pointerId === id) U.place(p, ex + e.clientX - sx, ey + e.clientY - sy); });
         const up = e => {
@@ -103,7 +103,7 @@
           SFX.roar();
           sess.wait(600, () => { SFX.say(d.say + '!'); SFX.win(); U.confetti(stage); });
           sess.wait(1400, () => { whole.classList.add('walkaway'); whole.style.transform = `translateX(${W}px)`; });
-          round++;
+          U.levelUp('puzzle');
           sess.wait(4400, () => App.restart());
         });
       }

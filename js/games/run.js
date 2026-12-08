@@ -29,7 +29,7 @@
     <ellipse cx="100" cy="52" rx="24" ry="31" fill="#d8f3ff" stroke="${OL}" stroke-width="5"/><ellipse cx="138" cy="58" rx="22" ry="28" fill="#ffe0ec" stroke="${OL}" stroke-width="5"/>
     <path d="M8 70 Q100 112 192 70 Q186 100 100 106 Q14 100 8 70Z" fill="#a8743f" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/>
     <path d="M20 78 Q100 104 180 78 M30 92 Q100 108 170 92" stroke="#d9a464" stroke-width="4" fill="none"/></svg>`;
-  let level = 0, introDone = false;
+  let introDone = false;
 
   App.register({
     id: 'run', name: '¡Corre, Pachy!', say: '¡Corre, Pachy!', color: '#ffb26b',
@@ -39,10 +39,11 @@
       <div class="ta" style="left:68%;top:52%;width:24%;height:30%">${ROCK}</div>`,
     start(stage, sess) {
       const W = stage.clientWidth, H = stage.clientHeight;
+      const level = U.level('run');
       const u = Math.min(H / 100, W / 62);
       const G = Math.round(H - Math.max(12 * u, H * 0.13));
       const PH = 22 * u, PW = PH * 260 / 196;
-      const SPEED = 30 * u, GRAV = 270 * u, JUMP = 108 * u;
+      const SPEED = 30 * u * (1 + 0.04 * Math.min(level, 8)), GRAV = 270 * u, JUMP = 108 * u;
 
       // background layers
       const far = U.el('div', 'layer'); const farH = G * 0.5;
@@ -65,12 +66,16 @@
       };
       const berry = (x, y) => { const r = 3.6 * u; berries.push({ x, y, r, el: add('berry', BERRY, x, y, r * 2.4, r * 2.4) }); };
       const rock = (x) => { const w = U.rand(10, 14) * u, h = w * 0.9; rocks.push({ x, w, h, el: add('rock', ROCK, x, G - h / 2 + u, w, h) }); return h; };
-      const segs = 9 + 3 * Math.min(level, 5);
+      const segs = 9 + 3 * Math.min(level, 7);
       let wx = W * 0.75;
       for (let i = 0; i < segs; i++) {
-        const types = level === 0 ? ['rock', 'ground', 'air', 'ground', 'rock'] : ['rock', 'ground', 'air', 'plat', 'rock', 'air', 'plat'];
+        const types = level === 0 ? ['rock', 'ground', 'air', 'ground', 'rock']
+          : level < 4 ? ['rock', 'ground', 'air', 'plat', 'rock', 'air', 'plat']
+            : ['rock', 'air', 'plat', 'rock', 'high', 'plat', 'rocks', 'high'];
         const t = i === 0 ? 'ground' : U.pick(types);
         if (t === 'rock') { const h = rock(wx); berry(wx, G - h - 11 * u); wx += 20 * u; }
+        if (t === 'high') { for (let j = 0; j < 5; j++) berry(wx + j * 8 * u, G - (22 + 10 * Math.sin(Math.PI * j / 4)) * u); wx += 40 * u; }
+        if (t === 'rocks') { rock(wx); rock(wx + 16 * u); wx += 36 * u; }
         if (t === 'ground') { for (let j = 0; j < 4; j++) berry(wx + j * 9 * u, G - 5 * u); wx += 36 * u; }
         if (t === 'air') { for (let j = 0; j < 5; j++) berry(wx + j * 9 * u, G - (6 + 12 * Math.sin(Math.PI * j / 4)) * u - 4 * u); wx += 45 * u; }
         if (t === 'plat') {
@@ -132,7 +137,7 @@
         mom.querySelector('.dino').classList.add('dance');
         runner.querySelector('.dino').classList.add('dance');
         SFX.say(`¡Encontraste el nido! ¡Tienes ${got} moras!`);
-        level++;
+        U.levelUp('run');
         sess.wait(5200, () => App.restart());
       }
 

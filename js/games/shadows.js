@@ -1,7 +1,7 @@
 /* Shadow Match: drag each dino onto its shadow. */
 (function () {
   'use strict';
-  let round = 0, introDone = false;
+  let introDone = false;
 
   App.register({
     id: 'shadows', name: 'Sombras', say: '¡Sombras!', color: '#7ec8f2',
@@ -9,8 +9,10 @@
                 <div class="ta" style="right:2%;bottom:2%;width:62%;height:62%">${Dino.svg('stegosaurus')}</div>`,
     start(stage, sess) {
       const W = stage.clientWidth, H = stage.clientHeight;
-      const n = round < 2 ? 2 : round < 5 ? 3 : 4;
-      const dinos = U.distinctDinos(n);
+      const round = U.level('shadows');
+      // 2 → 3 → 4 → 5 dinos; from level 8 the shadows come more and more often from one family (they look alike)
+      const n = Math.min(round < 2 ? 2 : round < 5 ? 3 : round < 9 ? 4 : 5, W > H ? 5 : 4);
+      const dinos = round >= 7 && Math.random() < Math.min(0.85, (round - 5) * 0.15) ? U.similarDinos(n) : U.distinctDinos(n);
       // landscape: one row each; portrait: two columns so dinos stay big
       const cols = W > H ? n : Math.min(n, 2), rows = Math.ceil(n / cols);
       const regionH = H * 0.42;
@@ -61,7 +63,7 @@
         sess.wait(1100, () => {
           SFX.win(); U.praise(); U.confetti(stage);
           pieces.forEach(p => p.firstChild.classList.add('dance'));
-          round++;
+          U.levelUp('shadows');
           sess.wait(3200, () => App.restart());
         });
       }

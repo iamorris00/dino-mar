@@ -3,6 +3,19 @@
   'use strict';
   const KID = 'Mar';
 
+  // ---- difficulty + endless levels (saved on the device) ----
+  // each game keeps its own level, which only goes up; picking a difficulty restarts every game at its base level
+  const DIFFS = [
+    { id: 'easy', name: 'Fácil', base: 0, dino: 'protoceratops' },
+    { id: 'mid', name: 'Medio', base: 3, dino: 'stegosaurus' },
+    { id: 'hard', name: 'Difícil', base: 6, dino: 'trex' }
+  ];
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode: play without saving */ } }
+  };
+  const diff = () => DIFFS.find(d => d.id === store.get('dm-diff')) || DIFFS[0];
+
   const U = {
     KID,
     rand: (a, b) => a + Math.random() * (b - a),
@@ -14,6 +27,22 @@
       return a;
     },
     sample: (arr, n) => U.shuffle(arr).slice(0, n),
+    DIFFS,
+    diff,
+    level(id) { const v = parseInt(store.get('dm-lv-' + id), 10); return isNaN(v) ? diff().base : v; },
+    levelUp(id) { store.set('dm-lv-' + id, U.level(id) + 1); },
+    setDiff(id) {
+      store.set('dm-diff', id);
+      const base = diff().base;
+      GAMES.forEach(g => { if (!g.noLevels) store.set('dm-lv-' + g.id, base); });
+    },
+    // n dinos from the same family: their shadows look alike (harder levels)
+    similarDinos(n) {
+      const fams = {};
+      Dino.LIST.forEach(d => { (fams[d.plan] = fams[d.plan] || []).push(d); });
+      const ok = Object.values(fams).filter(f => f.length >= n);
+      return ok.length ? U.sample(U.pick(ok), n) : U.distinctDinos(n);
+    },
     // pick n dinos that look different from each other (different body plans first)
     distinctDinos(n, pool) {
       pool = U.shuffle(pool || Dino.LIST);
@@ -164,9 +193,25 @@
       $('#stage').innerHTML = '';
       $('#game').classList.add('hidden');
       $('#home').classList.remove('hidden');
+      buildHome();
       if (!fromPop && history.state && history.state.game) history.back();
     }
   };
+
+  function buildDiffs() {
+    const row = $('#diffs');
+    row.innerHTML = '<span class="diff-label">Dificultad</span>';
+    DIFFS.forEach(d => {
+      const b = U.el('button', 'diff' + (diff().id === d.id ? ' on' : ''), `<span class="diff-pic">${Dino.svg(d.dino)}</span>${d.name}`);
+      b.setAttribute('aria-pressed', diff().id === d.id);
+      b.addEventListener('click', () => {
+        SFX.unlock(); SFX.pop();
+        U.setDiff(d.id);
+        buildDiffs(); buildHome();
+      });
+      row.appendChild(b);
+    });
+  }
 
   function buildHome() {
     const grid = $('#tiles');
@@ -175,7 +220,8 @@
       const b = U.el('button', 'tile');
       b.style.setProperty('--tc', g.color);
       b.setAttribute('aria-label', g.name);
-      b.innerHTML = `<div class="tile-art">${g.art()}</div><span class="tile-name">${g.name}</span>`;
+      const badge = g.noLevels ? '' : `<span class="lv">Nivel ${U.level(g.id) + 1}</span>`;
+      b.innerHTML = `<div class="tile-art">${g.art()}</div><span class="tile-name">${g.name}</span>${badge}`;
       b.addEventListener('click', () => { SFX.unlock(); Music.start(); SFX.pop(); SFX.say(g.say || g.name); App.open(g.id); });
       grid.appendChild(b);
     });
@@ -196,6 +242,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
+    buildDiffs();
     buildHome();
     setMuteIcon();
     $('#muteBtn').addEventListener('click', () => { SFX.toggleMute(); if (SFX.muted) Music.stop(); else Music.start(); setMuteIcon(); SFX.pop(); });

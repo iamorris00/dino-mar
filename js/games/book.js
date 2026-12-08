@@ -4,7 +4,7 @@
   const ARROW = d => `<svg viewBox="0 0 32 32"><path d="${d}" fill="#ffd23f" stroke="#2b2340" stroke-width="3" stroke-linejoin="round"/></svg>`;
 
   App.register({
-    id: 'book', name: 'Libro de dinos', say: '¡Libro de dinos!', color: '#ffe08a', keepOnResize: true,
+    id: 'book', name: 'Libro de dinos', say: '¡Libro de dinos!', color: '#ffe08a', keepOnResize: true, noLevels: true,
     art: () => `<div class="ta" style="left:0;top:0;width:52%;height:52%">${Dino.svg('spinosaurus')}</div>
       <div class="ta" style="left:48%;top:0;width:52%;height:52%">${Dino.svg('ankylosaurus')}</div>
       <div class="ta" style="left:0;top:48%;width:52%;height:52%">${Dino.svg('parasaurolophus')}</div>

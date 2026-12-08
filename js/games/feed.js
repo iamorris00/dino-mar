@@ -11,7 +11,7 @@
   const TREE = `<svg viewBox="0 0 120 160" width="100%" height="100%"><path d="M52 160 L58 70 L66 70 L72 160Z" fill="#9a6a3a" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/><path d="M62 74 C30 70 8 50 20 30 C10 10 40 -4 60 8 C80 -4 112 10 100 30 C114 52 92 72 62 74Z" fill="#4fae4f" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/></svg>`;
   const ORDER = ['pachycephalosaurus', 'triceratops', 'brachiosaurus', 'stegosaurus', 'parasaurolophus', 'ankylosaurus', 'diplodocus', 'iguanodon', 'styracosaurus', 'corythosaurus', 'kentrosaurus', 'amargasaurus'];
   const GOAL = 10;
-  let idx = 0, introDone = false;
+  let introDone = false;
 
   App.register({
     id: 'feed', name: 'Dino hambriento', say: '¡Dino hambriento!', color: '#9bd774',
@@ -20,7 +20,10 @@
       <div class="ta" style="right:20%;top:8%;width:24%;height:34%">${FOOD[1]}</div>`,
     start(stage, sess) {
       const W = stage.clientWidth, H = stage.clientHeight;
+      const idx = U.level('feed');
       const d = Dino.BY[ORDER[idx % ORDER.length]];
+      // from level 3 the food starts to wander, a little faster each level (capped)
+      const drift = idx < 2 ? 0 : Math.min(idx - 1, 8) * Math.min(W, H) * 0.018;
       const D = Math.min(W * 0.42, H * 0.4), Dh = D * 196 / 260;
       const minY = H * 0.26 + Dh * 0.25, maxY = H - Dh * 0.45, minX = D * 0.45, maxX = W - D * 0.45;
       // scenery
@@ -46,6 +49,8 @@
         } while (tries < 30 && (U.dist(fx, fy, x, y) < D * 0.8 || foods.some(f => U.dist(fx, fy, f._x, f._y) < F * 1.6) || (fx < 90 && fy < 120)));
         const f = U.el('div', 'food', U.pick(FOOD));
         U.size(f, F, F); U.place(f, fx, fy);
+        const a = Math.random() * Math.PI * 2;
+        f._vx = Math.cos(a) * drift; f._vy = Math.sin(a) * drift;
         stage.appendChild(f);
         foods.push(f);
       }
@@ -74,6 +79,12 @@
         }
         feeder.classList.toggle('walk', moving);
         flip.classList.toggle('face-left', face < 0);
+        if (drift && !full) for (const f of foods) {
+          let nx = f._x + f._vx * dt, ny = f._y + f._vy * dt;
+          if (nx < F / 2 || nx > W - F / 2) { f._vx *= -1; nx = f._x; }
+          if (ny < H * 0.3 + F / 2 || ny > H - F / 2) { f._vy *= -1; ny = f._y; }
+          U.place(f, nx, ny);
+        }
         // eat anything near the mouth or body
         const mx = x + face * D * 0.36, my = y - Dh * 0.05;
         for (const f of foods) {
@@ -107,7 +118,7 @@
           SFX.say('¡Qué rico! ¡Panza llena! ¡Gracias, ' + U.KID + '!');
           flip.firstChild.classList.add('dance');
         });
-        idx++;
+        U.levelUp('feed');
         sess.wait(4500, () => App.restart());
       }
 

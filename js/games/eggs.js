@@ -23,7 +23,7 @@
     <ellipse cx="200" cy="52" rx="196" ry="34" fill="#a8743f" stroke="${OL}" stroke-width="4"/>
     <ellipse cx="200" cy="40" rx="170" ry="16" fill="#7a4f27"/>
     <path d="M30 50 Q110 70 200 58 T370 50 M50 64 Q140 80 230 70 T360 62 M70 40 Q150 30 240 44" stroke="#d9a464" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
-  let round = 0, introDone = false;
+  let introDone = false;
 
   App.register({
     id: 'eggs', name: 'Huevos sorpresa', say: '¡Huevos sorpresa!', color: '#ffa8c5',
@@ -32,7 +32,10 @@
       <div class="ta" style="left:48%;top:42%;width:40%;height:56%">${eggSvg('#d8f3ff', '#4fa3e0').replace('class="shelltop"', 'class="shelltop" style="display:none"')}</div>`,
     start(stage, sess) {
       const W = stage.clientWidth, H = stage.clientHeight;
-      const n = round === 0 ? 3 : round === 1 ? 4 : (W > H * 1.3 ? U.randi(4, 6) : U.randi(3, 5));
+      const round = U.level('eggs');
+      // 3 → 6 eggs to hatch and count; from level 4 each egg needs more taps
+      const n = Math.min(3 + Math.floor(round / 2), W > H * 1.3 ? 6 : 5);
+      const taps = round < 4 ? 3 : round < 8 ? 4 : 5;
       const babies = U.distinctDinos(n, Dino.LAND);
       const eh = Math.min(H * 0.36, (W / (n + 0.3)) * 1.3 * 0.85), ew = eh / 1.3;
       const baseY = H * 0.8;
@@ -49,11 +52,11 @@
         stage.appendChild(e);
         sess.on(e, 'pointerdown', ev => {
           ev.preventDefault(); SFX.unlock();
-          if (e._taps >= 3) { SFX.chirp(); SFX.say(d.say); U.restart(e.querySelector('.baby .dino'), 'bounce'); return; }
+          if (e._taps >= taps) { SFX.chirp(); SFX.say(d.say); U.restart(e.querySelector('.baby .dino'), 'bounce'); return; }
           e._taps++;
           U.restart(e, 'tapw');
-          if (e._taps === 1) { e.classList.add('c1'); SFX.crack(); }
-          else if (e._taps === 2) { e.classList.remove('c1'); e.classList.add('c2'); SFX.crack(); }
+          if (e._taps < taps && e._taps <= taps - 2) { e.classList.add('c1'); SFX.crack(); }
+          else if (e._taps < taps) { e.classList.remove('c1'); e.classList.add('c2'); SFX.crack(); }
           else {
             e.classList.add('open'); SFX.hatch();
             U.burst(stage, e._x, e._y - eh * 0.2, 14);
@@ -75,12 +78,12 @@
           SFX.say('¡' + NUM[n - 1] + ' bebés dinosaurio! ¡Bien!');
           eggs.forEach(e => e.querySelector('.baby .dino').classList.add('dance'));
         });
-        round++;
+        U.levelUp('eggs');
         sess.wait(start + n * 950 + 4200, () => App.restart());
       }
 
       U.idle(sess, stage, 7000, () => {
-        const e = eggs.find(x => x._taps < 3);
+        const e = eggs.find(x => x._taps < taps);
         if (e) { U.restart(e, 'tapw'); SFX.tap(); }
       });
       if (!introDone) { introDone = true; sess.wait(600, () => SFX.say('¡Toca los huevos!')); }
